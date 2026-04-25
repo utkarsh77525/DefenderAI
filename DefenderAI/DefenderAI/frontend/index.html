@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DefenderAI — Autonomous Cyber Defense</title>
+  <meta name="description" content="DefenderAI — Real-time autonomous cyber defense platform. Multi-agent threat detection, classification, and response." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow" id="bgGlow"></div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="url(#lg)" stroke-width="2"/>
+          <circle cx="20" cy="20" r="6" fill="url(#lg)"/>
+          <line x1="20" y1="14" x2="20" y2="2"  stroke="url(#lg)" stroke-width="1.5"/>
+          <line x1="20" y1="26" x2="20" y2="38" stroke="url(#lg)" stroke-width="1.5"/>
+          <line x1="14" y1="17" x2="2"  y2="12" stroke="url(#lg)" stroke-width="1.5"/>
+          <line x1="26" y1="17" x2="38" y2="12" stroke="url(#lg)" stroke-width="1.5"/>
+          <line x1="14" y1="23" x2="2"  y2="28" stroke="url(#lg)" stroke-width="1.5"/>
+          <line x1="26" y1="23" x2="38" y2="28" stroke="url(#lg)" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <span class="logo-name">DefenderAI</span>
+        <span class="logo-sub">Agentic AI SOC · v2.0</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="threat-level-wrap">
+        <span class="tl-label">Threat Level</span>
+        <div class="threat-level" id="threatLevelBadge">
+          <span class="tl-dot"></span><span id="threatLevelText">LOW</span>
+        </div>
+      </div>
+      <div class="status-badge" id="systemStatus">
+        <span class="pulse-dot"></span><span>System Online</span>
+      </div>
+      <div class="header-time" id="headerTime"></div>
+      <button class="btn btn-danger btn-sm" id="resetBtn">⟳ Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── ALERT BANNER ────────────────────────────────────────────────────── -->
+<div class="alert-banner" id="alertBanner" style="display:none">
+  <div class="alert-left">
+    <span class="alert-icon" id="alertIcon">⚠️</span>
+    <div>
+      <div class="alert-title" id="alertTitle">Threat Detected</div>
+      <div class="alert-text"  id="alertText">…</div>
+    </div>
+  </div>
+  <button class="alert-close" onclick="document.getElementById('alertBanner').style.display='none'">✕</button>
+</div>
+
+<!-- ── MAIN ────────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- ── AGENT PIPELINE ── -->
+  <section class="pipeline-section">
+    <h2 class="section-title">🤖 Agentic AI Pipeline — Live Decision Flow</h2>
+    <div class="pipeline" id="pipeline">
+
+      <div class="pipeline-step" id="pWatcher">
+        <div class="pip-icon">👁️</div>
+        <div class="pip-name">Watcher</div>
+        <div class="pip-desc">Extracts ML features</div>
+        <div class="pip-status" id="pwStatus">Monitoring…</div>
+      </div>
+      <div class="pipeline-arrow" id="arr1">→</div>
+
+      <div class="pipeline-step" id="pAnalyst">
+        <div class="pip-icon">🧠</div>
+        <div class="pip-name">Analyst</div>
+        <div class="pip-desc">RandomForest ML</div>
+        <div class="pip-status" id="paStatus">Idle</div>
+      </div>
+      <div class="pipeline-arrow" id="arr2">→</div>
+
+      <div class="pipeline-step" id="pDecision">
+        <div class="pip-icon">⚖️</div>
+        <div class="pip-name">Decision</div>
+        <div class="pip-desc">Stateful Escalation</div>
+        <div class="pip-status" id="pdStatus">Idle</div>
+      </div>
+      <div class="pipeline-arrow" id="arr3">→</div>
+
+      <div class="pipeline-step" id="pAction">
+        <div class="pip-icon">🛡️</div>
+        <div class="pip-name">Action</div>
+        <div class="pip-desc">Executes defense</div>
+        <div class="pip-status" id="pactStatus">Idle</div>
+      </div>
+      <div class="pipeline-arrow" id="arr4">→</div>
+
+      <div class="pipeline-step" id="pLogger">
+        <div class="pip-icon">📜</div>
+        <div class="pip-name">Logger</div>
+        <div class="pip-desc">SHA-256 chain log</div>
+        <div class="pip-status" id="plStatus">Idle</div>
+      </div>
+    </div>
+
+    <!-- ── WHY WAS THIS BLOCKED? ── -->
+    <div class="agent-explain" id="agentExplain" style="display:none">
+      <div class="ae-header">
+        <span class="ae-icon">🔍</span>
+        <strong>Explainable AI Output</strong>
+        <span class="ae-ip" id="aeIp"></span>
+      </div>
+      <div class="ae-steps">
+        <div class="ae-step">
+          <div class="ae-agent">👁️ Watcher Features</div>
+          <div class="ae-desc" id="aeWatcher">—</div>
+        </div>
+        <div class="ae-step">
+          <div class="ae-agent">🧠 Analyst (ML)</div>
+          <div class="ae-desc" id="aeAnalyst">—</div>
+        </div>
+        <div class="ae-step">
+          <div class="ae-agent">⚖️ Decision</div>
+          <div class="ae-desc" id="aeDecision">—</div>
+        </div>
+        <div class="ae-step">
+          <div class="ae-agent">🛡️ Action</div>
+          <div class="ae-desc" id="aeAction">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS GRID ── -->
+  <div class="stats-grid">
+    <div class="stat-card" id="cardTotalReq">
+      <div class="stat-icon blue">📡</div>
+      <div class="stat-body">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value" id="totalRequests">0</div>
+        <div class="stat-sub">Across all IPs</div>
+      </div>
+    </div>
+    <div class="stat-card" id="cardBlocked">
+      <div class="stat-icon red">🚫</div>
+      <div class="stat-body">
+        <div class="stat-label">Blocked IPs</div>
+        <div class="stat-value" id="totalBlocked">0</div>
+        <div class="stat-sub">Temp & Perm banned</div>
+      </div>
+    </div>
+    <div class="stat-card" id="cardMonitored">
+      <div class="stat-icon yellow">👁️</div>
+      <div class="stat-body">
+        <div class="stat-label">Monitored IPs</div>
+        <div class="stat-value" id="totalMonitored">0</div>
+        <div class="stat-sub">Under surveillance</div>
+      </div>
+    </div>
+    <div class="stat-card" id="cardThreats">
+      <div class="stat-icon orange">⚡</div>
+      <div class="stat-body">
+        <div class="stat-label">Threats Neutralized</div>
+        <div class="stat-value" id="totalThreats">0</div>
+        <div class="stat-sub">Attacks stopped</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── THREE-COLUMN ── -->
+  <div class="three-col">
+
+    <!-- Traffic Chart (Chart.js) -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📊 Real-time Attack Traffic</h3>
+        <span class="panel-badge">Chart.js</span>
+      </div>
+      <div class="chart-area">
+        <canvas id="trafficChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Agent Comms -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📡 Inter-Agent Comms</h3>
+        <span class="panel-badge">Live message bus</span>
+      </div>
+      <div class="agent-comms-log" id="agentCommsLog">
+        <div class="empty-state">Awaiting events...</div>
+      </div>
+    </div>
+
+    <!-- IP Status Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>🌐 Threat Escalation Status</h3>
+        <span class="count-badge" id="ipCount">0 IPs</span>
+      </div>
+      <div class="ip-status-list" id="ipStatusList">
+        <div class="empty-state">No IPs seen yet</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── LOGS TABLE ── -->
+  <div class="panel logs-panel">
+    <div class="panel-header">
+      <h3>📜 Immutable Event Log <span class="mono">(SHA-256 Blockchain)</span></h3>
+      <div class="panel-header-right">
+        <div class="chain-integrity" id="chainIntegrity">
+          <span class="ci-dot green"></span><span>Chain Verified</span>
+        </div>
+        <span class="count-badge" id="logsCount">0</span>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table class="logs-table" id="logsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>IP Address</th>
+            <th>Conf</th>
+            <th>Threat (ML)</th>
+            <th>Action</th>
+            <th>Risk</th>
+            <th>Reason</th>
+            <th>Hash</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody">
+          <tr><td colspan="9" class="empty-cell">Waiting for events…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS PANEL ── -->
+  <div class="panel settings-panel">
+    <div class="panel-header">
+      <h3>⚙️ Detection Configuration</h3>
+      <span class="panel-badge" id="currentModeBadge">ML Mode</span>
+    </div>
+    <div class="settings-content" style="display:flex; gap: 1rem; align-items: center; padding: 1rem; flex-wrap: wrap;">
+      <div class="setting-group" style="display:flex; align-items:center; gap:0.5rem;">
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-3);">Engine:</label>
+        <select id="configMode" class="input-field" style="width: auto;">
+          <option value="ml">Machine Learning</option>
+          <option value="adaptive">Adaptive Baseline</option>
+          <option value="manual">Manual Thresholds</option>
+        </select>
+      </div>
+      <div class="setting-group manual-only" id="manualSettings" style="display:none; align-items:center; gap:0.5rem;">
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-3);">Brute Force (reqs):</label>
+        <input type="number" id="configBrute" value="30" class="input-field" style="width: 70px;" />
+        
+        <label style="margin-left: 1rem; font-size:0.8rem; font-weight:600; color:var(--text-3);">DDoS (reqs):</label>
+        <input type="number" id="configDdos" value="60" class="input-field" style="width: 70px;" />
+      </div>
+      <button class="btn btn-primary sc-btn" id="saveConfigBtn" style="margin-left:auto;">Save Config</button>
+    </div>
+  </div>
+
+  <!-- ── TEST PANEL ── -->
+  <div class="panel test-panel">
+    <div class="panel-header">
+      <h3>🧪 Live Scenario Tester</h3>
+      <span class="panel-badge">Demo controls</span>
+    </div>
+    <div class="test-scenarios">
+      <div class="scenario normal-scenario">
+        <div class="sc-header">🟢 Normal User</div>
+        <div class="sc-desc">Simulates a legitimate user making a few requests</div>
+        <div class="sc-controls">
+          <input class="input-field" id="normalIp" value="203.0.113.42" />
+          <button class="btn btn-primary sc-btn" id="sendNormal">Send 5 requests</button>
+        </div>
+      </div>
+      <div class="scenario burst-scenario">
+        <div class="sc-header">🟡 Brute-Force Attack</div>
+        <div class="sc-desc">Single IP hammering — credential stuffing pattern</div>
+        <div class="sc-controls">
+          <input class="input-field" id="burstIp" value="192.168.1.101" />
+          <button class="btn btn-warning sc-btn" id="sendBurst">Send 35 burst</button>
+        </div>
+      </div>
+      <div class="scenario ddos-scenario">
+        <div class="sc-header">🔴 Distributed DDoS</div>
+        <div class="sc-desc">3 attacker IPs coordinating a volumetric flood</div>
+        <div class="sc-controls">
+          <span class="ddos-ips">192.168.1.101 · .102 · .103</span>
+          <button class="btn btn-danger sc-btn" id="sendDdos">Launch DDoS (3 IPs)</button>
+        </div>
+      </div>
+      <div class="scenario slow-scenario">
+        <div class="sc-header">🟣 Slow Attack</div>
+        <div class="sc-desc">Stealthy low-variance traffic</div>
+        <div class="sc-controls">
+          <input class="input-field" id="slowIp" value="10.10.0.55" />
+          <button class="btn btn-purple sc-btn" id="sendSlow">Send slow attack</button>
+        </div>
+      </div>
+      <div class="scenario botnet-scenario">
+        <div class="sc-header">🥷 Botnet Rotation</div>
+        <div class="sc-desc">Many IPs sending 1-2 reqs</div>
+        <div class="sc-controls">
+          <button class="btn btn-danger sc-btn" id="sendBotnet">Launch Botnet</button>
+        </div>
+      </div>
+    </div>
+    <div class="test-log" id="testLog"></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <p>DefenderAI v2.0 &copy; 2025 — Hackathon Demo &nbsp;|&nbsp; Agentic AI Pipeline &nbsp;|&nbsp; ML Threat Detection &nbsp;|&nbsp; Blockchain Log</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
